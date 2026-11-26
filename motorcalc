@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 稲垣秀磨
+# SPDX-License-Identifier: BSD-3-Clause
+
+import sys
+import math
+
+MOTORS = {
+    "385": {
+        "name": "MS-385PH-2465",
+        "speed": 65.6,
+        "torque": 0.678
+    },
+    "555": {
+        "name": "MS-555VM-5524",
+        "speed": 114.0,
+        "torque": 2.22
+    },
+    "735": {
+        "name": "RZ-735VA-8519",
+        "speed": 15670.0,
+        "torque": 0.142
+    }
+}
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: motorcalc MOTOR GEAR_RATIO",
+              file=sys.stderr)
+        return 1
+
+    motor_type = sys.argv[1]
+
+    if motor_type not in MOTORS:
+        print("Error: Unknown motor", file=sys.stderr)
+        return 1
+
+    try:
+        gear_ratio = float(sys.argv[2])
+        efficiency = float(sys.stdin.read().strip())
+
+        if not math.isfinite(gear_ratio) or not math.isfinite(efficiency):
+            raise ValueError
+
+        if gear_ratio <= 0 or not 0 < efficiency <= 100:
+            raise ValueError
+
+    except ValueError:
+        print("Error: Invalid input", file=sys.stderr)
+        return 1
+
+    motor = MOTORS[motor_type]
+
+    speed = motor["speed"] / gear_ratio
+    torque = motor["torque"] * gear_ratio * efficiency / 100
+    angular_velocity = speed * 2 * math.pi / 60
+    power = torque * angular_velocity
+
+    print(f"{speed:.2f} {torque:.3f} "
+          f"{angular_velocity:.2f} {power:.2f}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
